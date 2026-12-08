@@ -14,7 +14,7 @@
   --navy:#102d63; --blue:#21477f; --sky:#e6f3fc; --ice:#edf7fe; --paper:#fbfaf5; --white:#ffffff;
   --yellow:#ffda4e; --yellow-dark:#e5b92a; --yellow-soft:#fff6d1; --yellow-line:#f1d36a;
   --line:#dce6eb; --open-line:#bcdcf5; --muted:#4a5f78; --tile:#f1f3f4; --tile-ink:#8a96a6;
-  --booked:#e9e8f7; --booked-ink:#7d7ab0; --ok:#1c7a4a; --ok-soft:#e2f4ea; --bad:#b3261e;
+  --booked:#e9e8f7; --booked-ink:#7d7ab0; --closed:#fdebe6; --closed-ink:#a8442f; --ok:#1c7a4a; --ok-soft:#e2f4ea; --bad:#b3261e;
   --display:"Bricolage Grotesque",system-ui,sans-serif; --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:light;
 }
@@ -54,10 +54,20 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .arrow:disabled{background:var(--tile);color:#b9c2cc;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .dow{text-align:center;font-size:.78rem;font-weight:700;color:var(--muted)}
-.day{aspect-ratio:1/1;border-radius:10px;border:1px solid transparent;background:var(--tile);color:var(--tile-ink);font-weight:700;font-size:.98rem;padding:0;min-width:0}
+.day{aspect-ratio:1/1;border-radius:10px;border:1px solid transparent;background:var(--tile);color:var(--tile-ink);font-weight:700;font-size:.98rem;padding:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1}
+.day .tag{font-size:.56rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;line-height:1}
 .day.open{background:var(--sky);border-color:var(--open-line);color:var(--navy)}
 .day.open:hover{background:#d6ebfb}
-.day.booked{background:var(--booked);color:var(--booked-ink);text-decoration:line-through}
+.day.booked{background:var(--booked);color:var(--booked-ink)}
+.day.booked .num{text-decoration:line-through}
+.day.closed{background:var(--closed);color:var(--closed-ink)}
+.day[aria-disabled="true"]{cursor:help}
+@media (max-width:520px){.day .tag{display:none}.day.booked::after,.day.closed::after{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}}
+.dayinfo{margin:12px 0 0;background:var(--ice);border:1px solid var(--open-line);border-radius:12px;padding:10px 12px;font-size:.92rem;font-weight:700;color:var(--navy)}
+.monthnotes{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;font-size:.9rem;color:var(--navy)}
+.monthnotes li{display:flex;gap:8px;align-items:baseline}
+.monthnotes li::before{content:"";flex:none;width:9px;height:9px;border-radius:3px;background:var(--closed);border:1px solid var(--closed-ink);transform:translateY(-1px)}
+.monthnotes b{white-space:nowrap}
 .day.sel{background:var(--yellow);border-color:var(--yellow-dark);color:var(--navy);box-shadow:0 0 0 2px var(--yellow-dark) inset}
 .day:disabled{cursor:not-allowed}
 .day.blank{visibility:hidden}
@@ -87,7 +97,9 @@ label small{font-weight:500;color:var(--muted)}
 .hint{font-size:.85rem;color:var(--muted);margin:6px 0 0}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
 .full{grid-column:1/-1}
-input[type=text],input[type=email]{width:100%;font:500 1rem var(--body);color:var(--navy);padding:12px 14px;border-radius:10px;border:1px solid #cad6e0;background:var(--white)}
+input[type=text],input[type=email],textarea{width:100%;font:500 1rem var(--body);color:var(--navy);padding:12px 14px;border-radius:10px;border:1px solid #cad6e0;background:var(--white)}
+textarea{resize:vertical;min-height:76px;line-height:1.45}
+.count{float:right;font-weight:500;color:var(--muted);font-size:.8rem}
 @media (max-width:520px){.opts,.fields{grid-template-columns:1fr}}
 .agree{display:flex;gap:10px;align-items:flex-start;margin-top:14px;background:var(--yellow-soft);border:1px solid var(--yellow-line);border-radius:12px;padding:12px 14px;font-size:.92rem}
 .agree input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--navy)}
@@ -122,6 +134,14 @@ input[type=text],input[type=email]{width:100%;font:500 1rem var(--body);color:va
 .loading{padding:40px 0;text-align:center;color:var(--muted);font-weight:700}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:var(--navy);color:var(--white);padding:10px 16px;border-radius:12px;font-weight:800;z-index:9}
 [hidden]{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(16,45,99,.45);display:grid;place-items:center;padding:16px;z-index:20}
+.modal-box{background:var(--white);border-radius:20px;max-width:440px;width:100%;padding:24px;box-shadow:0 20px 50px rgba(16,45,99,.3);text-align:center}
+.modal-box h3{font-size:1.45rem;margin:10px 0 8px}
+.modal-box p{margin:0 0 6px;color:var(--muted)}
+.modal-icon{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--yellow-soft);border:1px solid var(--yellow-line);font-size:1.5rem}
+.modal-actions{display:grid;gap:10px;margin-top:18px}
+.modal-actions .btn{width:100%}
+.linkbtn{background:none;border:0;color:var(--navy);font-weight:800;text-decoration:underline;padding:6px;font-size:.92rem}
 @media (prefers-reduced-motion:no-preference){.day.open{transition:transform .12s}.day.open:hover{transform:translateY(-1px)}}
 </style>
 </head>
@@ -161,9 +181,12 @@ input[type=text],input[type=email]{width:100%;font:500 1rem var(--body);color:va
           <div class="legend">
             <span><i style="background:var(--sky);border-color:var(--open-line)"></i>Available</span>
             <span><i style="background:var(--yellow);border-color:var(--yellow-dark)"></i>Selected</span>
-            <span><i style="background:var(--booked)"></i>Booked</span>
+            <span><i style="background:var(--booked)"></i>Reserved</span>
+            <span><i style="background:var(--closed);border-color:var(--closed-ink)"></i>School closed</span>
             <span><i style="background:var(--tile)"></i>Unavailable</span>
           </div>
+          <p class="dayinfo" id="dayinfo" role="status" hidden></p>
+          <ul class="monthnotes" id="monthnotes" hidden></ul>
           <div class="foot">
             <div id="picked"><small>Select an available date to continue.</small></div>
             <button class="btn btn-y" id="go2" disabled>Continue →</button>
@@ -187,6 +210,11 @@ input[type=text],input[type=email]{width:100%;font:500 1rem var(--body);color:va
             <div><label for="f-name">Contact name</label><input type="text" id="f-name" autocomplete="name" maxlength="80"></div>
             <div><label for="f-email">Email address</label><input type="email" id="f-email" autocomplete="email" maxlength="120"></div>
             <div class="full"><label for="f-occ">Occasion <small>(optional)</small></label><input type="text" id="f-occ" maxlength="140" placeholder="For example, a birthday or a thank-you"></div>
+            <div class="full">
+              <label for="f-plan">What will you paint on the rock? <span class="count" id="plan-count">0 / 200</span></label>
+              <textarea id="f-plan" maxlength="200" rows="2" placeholder="For example: &ldquo;Happy 8th Birthday, Maya!&rdquo; with balloons and yellow stars"></textarea>
+              <p class="hint">Share your message and any pictures you have in mind. It helps the PTA keep the rock kind and school-friendly.</p>
+            </div>
           </div>
           <div class="trap" aria-hidden="true"><label for="f-website">Leave blank</label><input type="text" id="f-website" tabindex="-1" autocomplete="off"></div>
           <label class="agree" for="f-agree"><input type="checkbox" id="f-agree"><span id="guidelines"></span></label>
@@ -222,7 +250,7 @@ input[type=text],input[type=email]{width:100%;font:500 1rem var(--body);color:va
           <h2>Request received!</h2>
           <p class="muted" id="c-line" style="margin:0"></p>
           <div class="ref" id="c-ref"></div>
-          <p class="muted" style="margin:0">Pay now to lock in your date. Write down or copy this booking number; you'll enter it at checkout.</p>
+          <p class="muted" style="margin:0">Pay now to lock in your date. You'll log in to Membership Toolkit and enter this booking number at checkout.</p>
           <div class="actions">
             <a class="btn btn-y" id="paynow" href="#" target="_blank" rel="noopener">Pay now in Membership Toolkit →</a>
             <button class="btn btn-w" id="copy" type="button">Copy booking number</button>
@@ -251,6 +279,21 @@ input[type=text],input[type=email]{width:100%;font:500 1rem var(--body);color:va
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
+
+<div class="modal" id="login-modal" role="dialog" aria-modal="true" aria-labelledby="lm-title" hidden>
+  <div class="modal-box">
+    <span class="modal-icon" aria-hidden="true">🔒</span>
+    <h3 id="lm-title">Log in to pay</h3>
+    <p>You must be logged in to Membership Toolkit to pay for the Spirit Rock. PTA members see the $10 member rate after logging in.</p>
+    <p>Your booking number is <b id="lm-ref"></b>. You'll enter it at checkout.</p>
+    <div class="modal-actions">
+      <a class="btn btn-y" id="lm-login" href="#" target="_blank" rel="noopener">Log in and pay →</a>
+      <a class="btn btn-w" id="lm-direct" href="#" target="_blank" rel="noopener">I'm already logged in</a>
+    </div>
+    <button class="linkbtn" id="lm-close" type="button">Not now</button>
+    <p style="font-size:.82rem;margin-top:8px">No account? On the login page, choose to create one. It's free.</p>
+  </div>
+</div>
 
 <script>
 (function () {
@@ -308,6 +351,20 @@ input[type=text],input[type=email]{width:100%;font:500 1rem var(--body);color:va
     return u === 'booked' ? 'booked' : u ? 'closed' : 'open';
   }
 
+  // Why a date can't be picked: "Reserved", the reason from the Blocked dates tab, or null if open.
+  function why(k) {
+    var c = S.cal, u = c.unavailable[k];
+    if (u === 'booked') return 'Reserved';
+    if (u) return (c.reasons && c.reasons[k]) || 'Not available';
+    return null;
+  }
+  function short(k) { return fromKey(k).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); }
+  function showInfo(k) {
+    var w = why(k);
+    $('dayinfo').textContent = nice(k) + ': ' + (w === 'Reserved' ? 'already reserved by another family.' : w);
+    $('dayinfo').hidden = false;
+  }
+
   DOW.forEach(function (d) { var e = document.createElement('div'); e.className = 'dow'; e.textContent = d; $('dows').appendChild(e); });
 
   function renderCal() {
@@ -319,12 +376,31 @@ input[type=text],input[type=email]{width:100%;font:500 1rem var(--body);color:va
     for (var n = 1; n <= dim; n++) {
       var k = key(new Date(v.getFullYear(), v.getMonth(), n)), st = status(k);
       var b = document.createElement('button');
-      b.type = 'button'; b.textContent = n; b.dataset.day = k;
-      b.className = 'day' + (st === 'open' ? ' open' : st === 'booked' ? ' booked' : '') + (S.sel === k ? ' sel' : '');
-      b.setAttribute('aria-label', nice(k) + ', ' + (st === 'open' ? 'available' : st === 'booked' ? 'booked' : 'unavailable'));
-      if (st !== 'open') b.disabled = true;
+      var inWin = k >= S.cal.start && k <= S.cal.end, w = inWin ? why(k) : null;
+      var kind = st === 'open' ? 'open' : st === 'booked' ? 'booked' : w ? 'closed' : '';
+      b.type = 'button'; b.dataset.day = k;
+      b.innerHTML = '<span class="num">' + n + '</span>' + (kind === 'booked' ? '<span class="tag">Reserved</span>' : kind === 'closed' ? '<span class="tag">Closed</span>' : '');
+      b.className = 'day' + (kind ? ' ' + kind : '') + (S.sel === k ? ' sel' : '');
+      b.setAttribute('aria-label', nice(k) + ', ' + (st === 'open' ? 'available' : w ? w : 'unavailable'));
+      if (w) { b.title = w; b.setAttribute('aria-disabled', 'true'); }
+      else if (st !== 'open') b.disabled = true;
       box.appendChild(b);
     }
+    // List this month's closures under the calendar, e.g. "Mar 29–31: Spring break"
+    var notes = [], run = null;
+    for (var m = 1; m <= dim; m++) {
+      var mk = key(new Date(v.getFullYear(), v.getMonth(), m));
+      var r = (mk >= S.cal.start && mk <= S.cal.end && S.cal.unavailable[mk] === 'closed' && S.cal.reasons) ? S.cal.reasons[mk] : '';
+      if (r && run && run.r === r) run.last = mk;
+      else if (r) { run = { r: r, first: mk, last: mk }; notes.push(run); }
+      else run = null;
+    }
+    $('monthnotes').innerHTML = notes.map(function (x) {
+      var d = x.first === x.last ? short(x.first) : short(x.first) + '–' + (x.first.slice(0, 7) === x.last.slice(0, 7) ? +x.last.slice(8) : short(x.last));
+      return '<li><span><b>' + esc(d) + ':</b> ' + esc(x.r) + '</span></li>';
+    }).join('');
+    $('monthnotes').hidden = !notes.length;
+    $('dayinfo').hidden = true;
     var s = fromKey(S.cal.start), e = fromKey(S.cal.end);
     $('prev').disabled = v <= new Date(s.getFullYear(), s.getMonth(), 1);
     $('next').disabled = v >= new Date(e.getFullYear(), e.getMonth(), 1);
@@ -352,7 +428,9 @@ input[type=text],input[type=email]{width:100%;font:500 1rem var(--body);color:va
 
   document.addEventListener('click', function (e) {
     var d = e.target.closest('[data-day]');
-    if (d && !d.disabled) { S.sel = d.dataset.day; renderCal(); }
+    if (!d) return;
+    if (d.getAttribute('aria-disabled') === 'true') { showInfo(d.dataset.day); return; }
+    if (!d.disabled) { S.sel = d.dataset.day; renderCal(); }
   });
   $('prev').onclick = function () { S.view = new Date(S.view.getFullYear(), S.view.getMonth() - 1, 1); renderCal(); };
   $('next').onclick = function () { S.view = new Date(S.view.getFullYear(), S.view.getMonth() + 1, 1); renderCal(); };
@@ -360,16 +438,18 @@ input[type=text],input[type=email]{width:100%;font:500 1rem var(--body);color:va
   Array.prototype.forEach.call(document.querySelectorAll('.chg'), function (b) { b.onclick = function () { show(1); }; });
   $('back1').onclick = function () { show(1); };
   $('back2').onclick = function () { show(2); };
+  $('f-plan').oninput = function () { $('plan-count').textContent = $('f-plan').value.length + ' / 200'; };
   $('opt-member').onclick = function () { setRate('member'); };
   $('opt-community').onclick = function () { setRate('community'); };
 
   $('go3').onclick = function () {
     var name = $('f-name').value.trim(), email = $('f-email').value.trim();
     if (!name || !validEmail(email)) { $('err2').textContent = 'Add a contact name and a valid email address.'; return; }
+    if (!$('f-plan').value.trim()) { $('err2').textContent = 'Tell us briefly what you plan to paint on the rock.'; $('f-plan').focus(); return; }
     if (!$('f-agree').checked) { $('err2').textContent = 'Please check the box to agree to the guidelines.'; return; }
     $('err2').textContent = '';
     var amt = S.cal.rates[S.rate];
-    var rows = [['Contact', name], ['Email', email], ['Occasion', $('f-occ').value.trim() || '—'], ['Rate', S.rate === 'member' ? 'PTA member' : 'Non-member']];
+    var rows = [['Contact', name], ['Email', email], ['Occasion', $('f-occ').value.trim() || '—'], ['Rock plan', $('f-plan').value.trim()], ['Rate', S.rate === 'member' ? 'PTA member' : 'Non-member']];
     $('rows').innerHTML = rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
     $('r-total').textContent = money(amt);
     $('r-note').textContent = 'Nothing is charged here. Next you’ll pay ' + money(amt) + ' in Membership Toolkit. We hold your date for ' + S.cal.holdHours + ' hours.';
@@ -383,7 +463,7 @@ input[type=text],input[type=email]{width:100%;font:500 1rem var(--body);color:va
     var btn = $('submit'); btn.disabled = true; btn.textContent = 'Saving…';
     api('requestDate', {
       day: S.sel, rate: S.rate, name: $('f-name').value, email: $('f-email').value,
-      occasion: $('f-occ').value, agree: $('f-agree').checked, website: $('f-website').value
+      occasion: $('f-occ').value, plan: $('f-plan').value, agree: $('f-agree').checked, website: $('f-website').value
     }).then(function (r) {
       if (!r || !r.ok) {
         $('err3').textContent = (r && r.error) || 'Something went wrong. Please try again.';
@@ -403,6 +483,25 @@ input[type=text],input[type=email]{width:100%;font:500 1rem var(--body);color:va
     }).then(function () { S.busy = false; btn.disabled = false; btn.textContent = 'Request this date →'; });
   };
 
+  function loginUrl(u) {
+    try { var x = new URL(u); return x.origin + '/login-form?r=' + encodeURIComponent(x.pathname + x.search); } catch (e) { return u; }
+  }
+  function closeLogin() { $('login-modal').hidden = true; $('paynow').focus(); }
+  $('paynow').onclick = function (e) {
+    var u = S.result && S.result.payUrl; if (!u) return;
+    e.preventDefault();
+    $('lm-ref').textContent = S.result.ref;
+    $('lm-login').href = loginUrl(u);
+    $('lm-direct').href = u;
+    $('login-modal').hidden = false;
+    $('lm-login').focus();
+  };
+  $('lm-login').addEventListener('click', function () { setTimeout(closeLogin, 300); });
+  $('lm-direct').addEventListener('click', function () { setTimeout(closeLogin, 300); });
+  $('lm-close').onclick = closeLogin;
+  $('login-modal').addEventListener('click', function (e) { if (e.target === $('login-modal')) closeLogin(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('login-modal').hidden) closeLogin(); });
+
   $('copy').onclick = function () {
     var ref = S.result && S.result.ref; if (!ref) return;
     try {
@@ -411,7 +510,7 @@ input[type=text],input[type=email]{width:100%;font:500 1rem var(--body);color:va
   };
 
   $('again').onclick = function () {
-    S.sel = null; S.result = null; $('f-agree').checked = false; $('f-occ').value = '';
+    S.sel = null; S.result = null; $('f-agree').checked = false; $('f-occ').value = ''; $('f-plan').value = ''; $('plan-count').textContent = '0 / 200';
     load().then(function () { show(1); });
   };
 
