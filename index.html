@@ -284,14 +284,13 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
   <div class="modal-box">
     <span class="modal-icon" aria-hidden="true">🔒</span>
     <h3 id="lm-title">Log in to pay</h3>
-    <p>You must be logged in to Membership Toolkit to pay for the Spirit Rock. PTA members see the $10 member rate after logging in.</p>
+    <p>Payment happens in Membership Toolkit. If you're not logged in, it will ask you to log in first, then take you straight to the payment form. PTA members see the $10 rate once logged in.</p>
     <p>Your booking number is <b id="lm-ref"></b>. You'll enter it at checkout.</p>
     <div class="modal-actions">
-      <a class="btn btn-y" id="lm-login" href="#" target="_blank" rel="noopener">Log in and pay →</a>
-      <a class="btn btn-w" id="lm-direct" href="#" target="_blank" rel="noopener">I'm already logged in</a>
+      <a class="btn btn-y" id="lm-direct" href="#" target="_blank" rel="noopener">Continue to payment →</a>
     </div>
     <button class="linkbtn" id="lm-close" type="button">Not now</button>
-    <p style="font-size:.82rem;margin-top:8px">No account? On the login page, choose to create one. It's free.</p>
+    <p style="font-size:.82rem;margin-top:8px">No account? On the login screen, choose Create Account. It's free.</p>
   </div>
 </div>
 
@@ -491,12 +490,10 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
     var u = S.result && S.result.payUrl; if (!u) return;
     e.preventDefault();
     $('lm-ref').textContent = S.result.ref;
-    $('lm-login').href = loginUrl(u);
     $('lm-direct').href = u;
     $('login-modal').hidden = false;
-    $('lm-login').focus();
+    $('lm-direct').focus();
   };
-  $('lm-login').addEventListener('click', function () { setTimeout(closeLogin, 300); });
   $('lm-direct').addEventListener('click', function () { setTimeout(closeLogin, 300); });
   $('lm-close').onclick = closeLogin;
   $('login-modal').addEventListener('click', function (e) { if (e.target === $('login-modal')) closeLogin(); });
