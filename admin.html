@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spirit Rock Admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap">
+<style>
+:root{
+  --navy:#102d63; --blue:#21477f; --sky:#e6f3fc; --ice:#edf7fe; --paper:#fbfaf5; --white:#fff;
+  --yellow:#ffda4e; --yellow-soft:#fff6d1; --yellow-line:#f1d36a; --line:#dce6eb; --muted:#4a5f78;
+  --tile:#f1f3f4; --open-line:#bcdcf5; --ok:#1c7a4a; --ok-soft:#e2f4ea; --bad:#b3261e; --bad-soft:#fbe5e3;
+  --gray-soft:#eef0f2; --booked:#e9e8f7; --booked-ink:#6b68a6; --closed:#fdebe6; --closed-ink:#a8442f;
+  --display:"Bricolage Grotesque",system-ui,sans-serif; --body:"DM Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--navy);font:15px/1.5 var(--body);-webkit-text-size-adjust:100%;padding-bottom:env(safe-area-inset-bottom,0px)}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.02em;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #2f7fd6;outline-offset:2px}
+a{color:var(--blue)}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+.muted{color:var(--muted)}
+[hidden]{display:none!important}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;padding-top:env(safe-area-inset-top,0px)}
+.top .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--yellow);display:grid;place-items:center;flex:none}
+.brand{min-width:0;flex:1}
+.brand b{display:block;font-family:var(--display);font-size:1.08rem;line-height:1.1}
+.brand small{display:block;font-size:.74rem;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.icon-btn{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;display:grid;place-items:center}
+.icon-btn.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* tabs */
+.tabs{display:flex;gap:6px;padding:12px 0 4px}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--white);border-radius:12px;padding:10px 6px;font-weight:800;font-size:.9rem;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+.tabs button[aria-selected="true"]{background:var(--yellow);border-color:#e5b92a;color:var(--navy)}
+.count{background:var(--bad);color:#fff;border-radius:99px;font-size:.7rem;padding:0 7px;line-height:18px}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
+@media (max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:left;width:100%}
+.kpi span{display:block;font-size:.74rem;font-weight:700;color:var(--muted)}
+.kpi b{font-family:var(--display);font-size:1.55rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi.warn{border-color:#efc2bd;background:#fff8f7}
+.kpi.warn b{color:var(--bad)}
+
+/* bookings list */
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;flex:1 1 100%}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--white);border-radius:99px;padding:7px 13px;font-weight:800;font-size:.84rem;color:var(--muted)}
+.chips button[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.search{flex:1 1 100%;width:100%;padding:11px 14px;border-radius:12px;border:1px solid #cad6e0;background:var(--white);font-size:16px}
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:28px}
+.bk{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px}
+.bk:active{background:var(--ice)}
+.dbox{flex:none;width:52px;border-radius:10px;background:var(--sky);text-align:center;padding:6px 0;line-height:1.05}
+.dbox small{display:block;font-size:.66rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--blue)}
+.dbox b{display:block;font-family:var(--display);font-size:1.35rem}
+.bk .mid{flex:1;min-width:0}
+.bk .mid b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk .mid span{display:block;font-size:.8rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flag{color:var(--bad);font-weight:800}
+.bk .mid b .flag{display:inline}
+.st{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.74rem;font-weight:800;white-space:nowrap}
+.st.p{background:var(--yellow-soft);color:#7a5d00;border:1px solid var(--yellow-line)}
+.st.paid{background:var(--ok-soft);color:var(--ok)}
+.st.rel,.st.exp{background:var(--gray-soft);color:#5f6b78}
+.st.can{background:var(--bad-soft);color:var(--bad)}
+.empty{text-align:center;color:var(--muted);padding:36px 12px;background:var(--white);border:1px dashed var(--line);border-radius:14px}
+.empty b{display:block;color:var(--navy)}
+.mhead{font-family:var(--display);font-weight:800;font-size:.95rem;margin:14px 2px 2px;color:var(--blue)}
+
+/* calendar */
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+.calhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.calhead h2{font-size:1.2rem;margin-right:auto}
+.arrow{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--white);font-weight:800;font-size:1.1rem}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{text-align:center;font-size:.7rem;font-weight:800;color:var(--muted)}
+.day{aspect-ratio:1/1;border-radius:9px;border:1px solid transparent;background:var(--tile);color:#7f8a96;font-weight:700;font-size:.92rem;padding:0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.day i{width:6px;height:6px;border-radius:50%;background:currentColor;display:block}
+.day.free{background:var(--sky);border-color:var(--open-line);color:var(--navy)}
+.day.paid{background:var(--ok-soft);border-color:#b9dfc8;color:var(--ok)}
+.day.p{background:var(--yellow-soft);border-color:var(--yellow-line);color:#7a5d00}
+.day.closed{background:var(--closed);border-color:#f1c9be;color:var(--closed-ink)}
+.day.today{box-shadow:inset 0 0 0 2px var(--navy)}
+.day.sel{outline:3px solid var(--navy);outline-offset:1px}
+.day.blank{visibility:hidden}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:.76rem;font-weight:700;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.dayinfo{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}
+.dayinfo h3{font-size:1rem;margin-bottom:8px}
+
+/* blocked */
+.blk{display:flex;gap:10px;align-items:center;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
+.blk .mid{flex:1;min-width:0}
+.blk .mid b{display:block}
+.blk .mid span{display:block;font-size:.84rem;color:var(--muted);overflow-wrap:anywhere}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.form .full{grid-column:1/-1}
+label{display:block;font-weight:800;font-size:.84rem;margin-bottom:4px}
+label small{font-weight:500;color:var(--muted)}
+input[type=date],input[type=text],textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #cad6e0;background:var(--white);font-size:16px;min-height:44px}
+textarea{resize:vertical;min-height:70px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;padding:12px 16px;font-weight:800;font-size:.95rem;border:1px solid transparent;min-height:46px;line-height:1.1}
+.btn-y{background:var(--yellow);color:var(--navy);box-shadow:0 3px 0 #e5b92a}
+.btn-n{background:var(--navy);color:#fff}
+.btn-w{background:var(--white);color:var(--navy);border-color:#cadbe9}
+.btn-bad{background:var(--white);color:var(--bad);border-color:#efc2bd}
+.btn-bad.armed{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn-sm{min-height:38px;padding:8px 12px;font-size:.85rem;border-radius:10px}
+.btn:disabled{opacity:.55;cursor:wait}
+.links{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 30px}
+
+/* detail sheet */
+.scrim{position:fixed;inset:0;background:rgba(16,45,99,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--paper);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:8px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(16,45,99,.25)}
+@media (min-width:700px){.scrim{align-items:center}.sheet{border-radius:22px;max-height:88vh;padding-top:16px}.grab{display:none}}
+.grab{width:44px;height:5px;border-radius:99px;background:#cdd6df;margin:4px auto 10px}
+.shead{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.shead .mid{flex:1;min-width:0}
+.shead h2{font-size:1.35rem}
+.shead small{display:block;color:var(--muted);font-weight:700;margin-top:2px}
+.close{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--white);font-size:1.2rem;font-weight:800}
+.rows{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:2px 14px;margin:0 0 12px}
+.rows div{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rows div:last-child{border-bottom:0}
+.rows dt{color:var(--muted);flex:none}
+.rows dd{margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere;min-width:0;white-space:pre-wrap}
+.rows dd.sel{user-select:all}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.acts .full{grid-column:1/-1}
+.box{background:var(--white);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.box h3{font-size:.98rem;margin-bottom:8px}
+.row2{display:flex;gap:8px;align-items:flex-end}
+.row2 > div{flex:1;min-width:0}
+.warnbox{background:var(--bad-soft);border:1px solid #efc2bd;color:var(--bad);border-radius:12px;padding:10px 12px;font-weight:700;font-size:.88rem;margin-bottom:12px;white-space:pre-wrap}
+.hint{font-size:.8rem;color:var(--muted);margin:6px 0 0}
+
+/* states */
+.center{max-width:440px;margin:60px auto;text-align:center;padding:0 16px}
+.center h1{font-size:1.5rem;margin:14px 0 6px}
+.loader{width:42px;height:42px;border-radius:50%;border:4px solid var(--sky);border-top-color:var(--navy);animation:spin .9s linear infinite;margin:0 auto}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--navy);color:#fff;padding:11px 16px;border-radius:12px;font-weight:800;max-width:calc(100% - 28px);box-shadow:0 8px 20px rgba(16,45,99,.3)}
+.toast.bad{background:var(--bad)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.signcard{background:var(--white);border:1px solid var(--line);border-radius:22px;padding:26px 22px;text-align:center;box-shadow:0 2px 0 rgba(16,45,99,.03)}
+.logo.big{width:58px;height:58px;border-radius:16px;margin:0 auto}
+.signcard h1{font-size:1.45rem;margin:12px 0 4px}
+.signcard input{font-size:16px;text-align:center;margin:12px 0}
+.codebox{font-family:var(--display)!important;font-size:1.8rem!important;letter-spacing:.35em;font-weight:800}
+.wide{width:100%}
+.linkbtn{background:none;border:0;color:var(--blue);font-weight:700;text-decoration:underline;margin-top:12px;font-size:.9rem}
+.serr{color:var(--bad);font-weight:700;min-height:1.2em;margin:12px 0 0}
+.fine{font-size:.8rem;margin:6px 0 0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* desktop: bookings on the left, calendar + blocked dates on the right, no tabs */
+@media (min-width:1000px){
+  .wrap{max-width:1240px}
+  #app{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:22px;align-items:start;
+       grid-template-areas:"kpis kpis" "book cal" "book blk" "links blk"}
+  .kpis{grid-area:kpis;margin-bottom:6px}
+  .tabs{display:none}
+  #app > section[hidden]{display:block!important}
+  #t-bookings{grid-area:book}
+  #t-calendar{grid-area:cal}
+  #t-blocked{grid-area:blk}
+  .links{grid-area:links}
+  #t-calendar .card{margin-top:10px}
+  .chips{flex-wrap:wrap}
+  .sec-title{display:block!important}
+}
+.sec-title{display:none;font-family:var(--display);font-weight:800;font-size:1.15rem;margin:16px 2px 0}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="logo" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="#102d63" stroke-width="2"/><g stroke="#102d63" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg></span>
+    <span class="brand"><b>Spirit Rock Admin</b><small id="me">Pinchbeck Elementary PTA</small></span>
+    <button class="icon-btn" id="signout" type="button" aria-label="Sign out" title="Sign out" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3"/><path d="M10 17l5-5-5-5"/><path d="M15 12H4"/></svg></button>
+    <button class="icon-btn" id="refresh" type="button" aria-label="Refresh" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  </div>
+</header>
+
+<div id="loading" class="center" hidden><div class="loader"></div><p class="muted">Loading bookings…</p></div>
+
+<div id="signin" class="center" hidden>
+  <div class="signcard">
+    <div class="logo big" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="none" stroke="#102d63" stroke-width="2"/><g stroke="#102d63" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg></div>
+    <h1>Admin sign-in</h1>
+    <form id="f-email">
+      <p class="muted">Enter the email address the Spirit Rock sheet is shared with. We'll email you a 6-digit code.</p>
+      <label for="s-email" class="sr">Email</label>
+      <input id="s-email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required>
+      <button class="btn btn-y wide" id="s-send" type="submit">Email me a code</button>
+    </form>
+    <form id="f-code" hidden>
+      <p class="muted" id="s-sent"></p>
+      <label for="s-code" class="sr">6-digit code</label>
+      <input id="s-code" class="codebox" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" required>
+      <button class="btn btn-y wide" id="s-verify" type="submit">Sign in</button>
+      <button class="linkbtn" id="s-back" type="button">Use a different email or send a new code</button>
+    </form>
+    <p class="serr" id="s-err" role="alert"></p>
+    <p class="muted fine">You'll stay signed in on this device for 30 days.</p>
+  </div>
+</div>
+
+<div id="noaccess" class="center" hidden>
+  <div style="font-size:42px">🔒</div>
+  <h1>You don't have access yet</h1>
+  <p class="muted">This page is for Spirit Rock admins. Ask the PTA to share the <b>Spirit Rock Reservations</b> Google Sheet with your email address as an <b>Editor</b>, then sign in again.</p>
+  <button class="btn btn-w" type="button" onclick="signOut()">Back to sign-in</button>
+</div>
+
+<div id="err" class="center" hidden>
+  <div style="font-size:42px">⚠️</div>
+  <h1>Something went wrong</h1>
+  <p class="muted" id="err-msg"></p>
+  <button class="btn btn-y" type="button" onclick="load()">Try again</button>
+</div>
+
+<main id="app" class="wrap" hidden>
+  <div class="kpis">
+    <button class="kpi" type="button" data-go="upcoming"><span>Upcoming paid</span><b id="k-up">0</b></button>
+    <button class="kpi" type="button" data-go="pending"><span>Waiting to pay</span><b id="k-pend">0</b></button>
+    <button class="kpi" id="k-attn-box" type="button" data-go="attention"><span>Needs attention</span><b id="k-attn">0</b></button>
+    <div class="kpi"><span>Paid this school year</span><b id="k-money">$0</b></div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="bookings" type="button">Bookings</button>
+    <button role="tab" aria-selected="false" data-tab="calendar" type="button">Calendar</button>
+    <button role="tab" aria-selected="false" data-tab="blocked" type="button">Blocked</button>
+  </nav>
+
+  <!-- Bookings -->
+  <section id="t-bookings">
+    <h2 class="sec-title">Bookings</h2>
+    <div class="tools">
+      <div class="chips" id="chips">
+        <button type="button" data-f="upcoming" aria-pressed="true">Upcoming</button>
+        <button type="button" data-f="pending" aria-pressed="false">Waiting to pay</button>
+        <button type="button" data-f="attention" aria-pressed="false">Needs attention</button>
+        <button type="button" data-f="past" aria-pressed="false">Past</button>
+        <button type="button" data-f="ended" aria-pressed="false">Released / expired</button>
+        <button type="button" data-f="all" aria-pressed="false">All</button>
+      </div>
+      <input class="search" id="q" type="search" placeholder="Search name, email or PSR number" autocomplete="off">
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <!-- Calendar -->
+  <section id="t-calendar" hidden>
+    <div class="card">
+      <div class="calhead">
+        <h2 id="cal-title"></h2>
+        <button class="arrow" id="prev" type="button" aria-label="Previous month">‹</button>
+        <button class="arrow" id="next" type="button" aria-label="Next month">›</button>
+      </div>
+      <div class="grid" id="cal"></div>
+      <div class="legend">
+        <span><i style="background:var(--sky);border:1px solid var(--open-line)"></i>Open</span>
+        <span><i style="background:var(--ok-soft);border:1px solid #b9dfc8"></i>Paid</span>
+        <span><i style="background:var(--yellow-soft);border:1px solid var(--yellow-line)"></i>Waiting to pay</span>
+        <span><i style="background:var(--closed);border:1px solid #f1c9be"></i>Blocked</span>
+      </div>
+      <div class="dayinfo" id="dayinfo" hidden></div>
+    </div>
+  </section>
+
+  <!-- Blocked dates -->
+  <section id="t-blocked" hidden>
+    <div class="card">
+      <h2 style="font-size:1.1rem;margin-bottom:10px">Block dates</h2>
+      <div class="form">
+        <div><label for="b-from">From</label><input id="b-from" type="date"></div>
+        <div><label for="b-to">To <small>(optional)</small></label><input id="b-to" type="date"></div>
+        <div class="full"><label for="b-why">Reason <small>(families see this)</small></label><input id="b-why" type="text" maxlength="80" placeholder="School closed – Spring break"></div>
+        <div class="full"><button class="btn btn-y" id="b-add" type="button" style="width:100%">Block these dates</button></div>
+      </div>
+    </div>
+    <div class="mhead">Upcoming blocked dates</div>
+    <div id="blist"></div>
+  </section>
+
+  <div class="links">
+    <a class="btn btn-w btn-sm" id="l-sheet" target="_blank" rel="noopener">Open the Google Sheet ↗</a>
+    <a class="btn btn-w btn-sm" id="l-page" target="_blank" rel="noopener">Open the booking page ↗</a>
+  </div>
+</main>
+
+<!-- Booking detail -->
+<div class="scrim" id="scrim" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="d-title">
+    <div class="grab"></div>
+    <div class="shead">
+      <div class="mid"><h2 id="d-title"></h2><small id="d-sub"></small></div>
+      <button class="close" id="d-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div id="d-warn" class="warnbox" hidden></div>
+    <dl class="rows" id="d-rows"></dl>
+    <div class="acts" id="d-acts"></div>
+    <div class="box" id="d-move">
+      <h3>Change date</h3>
+      <div class="row2">
+        <div><label for="d-day" class="muted" style="font-weight:700">New date</label><input id="d-day" type="date"></div>
+        <button class="btn btn-n" id="d-movebtn" type="button">Move</button>
+      </div>
+      <p class="hint" id="d-movehint">The chair gets an email about the change. The family's reminder goes out before the new date.</p>
+    </div>
+    <div class="box">
+      <h3>Admin notes</h3>
+      <textarea id="d-notes" maxlength="500"></textarea>
+      <button class="btn btn-w btn-sm" id="d-savenote" type="button" style="margin-top:8px">Save note</button>
+    </div>
+    <p class="hint" style="text-align:center">Emails to families and the chair go out within about 10 minutes of a change.</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+'use strict';
+var D = null, filter = 'upcoming', tab = 'bookings', open = null, view = null, selDay = null;
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DOW = ['S','M','T','W','T','F','S'];
+var ST = { P: 'Pending payment', PAID: 'Paid', REL: 'Released', CAN: 'Canceled', EXP: 'Expired' };
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function d8(k) { var p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2], 12); }
+function key(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function nice(k) { return d8(k).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); }
+function short(k) { return d8(k).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }
+function stClass(s) { return s === ST.PAID ? 'paid' : s === ST.P ? 'p' : s === ST.CAN ? 'can' : s === ST.EXP ? 'exp' : 'rel'; }
+function stLabel(b) { return b.status === ST.P && b.holdPassed ? 'Hold ended' : b.status === ST.P ? 'Waiting to pay' : b.status; }
+function live(b) { return b.status === ST.PAID || (b.status === ST.P && !b.holdPassed); }
+function attn(b) { return /⚠/.test(b.notes) && b.status !== ST.REL && b.status !== ST.CAN; }
+function toast(msg, bad) {
+  var t = $('toast'); t.textContent = msg; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false;
+  clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, bad ? 6000 : 2800);
+}
+
+/* ---------- server calls ---------- */
+// The admin script's Web app URL (Deploy → Manage deployments → Web app URL, ends in /exec).
+var ADMIN_API = 'https://script.google.com/macros/s/AKfycbz4VSAn-Map4aANJMDW7qcSveFeBlCBQXhJAbCFq7syjzFET-rWM7BfcKul7N1S8tfI/exec';
+
+var TOKEN = '';
+try { TOKEN = localStorage.getItem('psrAdminToken') || ''; } catch (e) {}
+function saveToken(t) { TOKEN = t || ''; try { t ? localStorage.setItem('psrAdminToken', t) : localStorage.removeItem('psrAdminToken'); } catch (e) {} }
+
+function api(name, body) {
+  var payload = Object.assign({ api: name, token: TOKEN }, body || {});
+  return fetch(ADMIN_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) })
+    .then(function (r) { return r.json(); })
+    .catch(function () { throw new Error('Could not reach the Spirit Rock sheet. Check your connection and try again.'); })
+    .then(function (res) {
+      if (!res || !res.ok) throw new Error((res && res.error) || 'Something went wrong.');
+      return res.data;
+    });
+}
+function handleAuthError(m) {
+  if (/NO_SESSION/.test(m)) { saveToken(''); showSignIn('Please sign in again.'); return true; }
+  if (/NO_ACCESS/.test(m)) { showNoAccess(); return true; }
+  return false;
+}
+// Changes something, then redraws with the fresh data the server sends back.
+function call(name, arg, done, btn) {
+  if (btn) btn.disabled = true;
+  api(name, arg).then(function (data) {
+    if (btn) btn.disabled = false;
+    D = data; render(); if (done) done(data);
+  }, function (e) {
+    if (btn) btn.disabled = false;
+    if (!handleAuthError(e.message)) toast(e.message, true);
+  });
+}
+function load() {
+  if (!TOKEN) return showSignIn();
+  if (!D) { $('loading').hidden = false; $('signin').hidden = true; }
+  $('refresh').classList.add('spin');
+  api('data').then(function (data) {
+    $('refresh').classList.remove('spin');
+    D = data; $('loading').hidden = true; $('err').hidden = true; $('signin').hidden = true; $('app').hidden = false;
+    $('refresh').hidden = false; $('signout').hidden = false;
+    if (!view) { var t = d8(D.today); view = new Date(t.getFullYear(), t.getMonth(), 1); }
+    render(); if (open) openBooking(open);
+  }, function (e) {
+    $('refresh').classList.remove('spin'); $('loading').hidden = true;
+    if (handleAuthError(e.message)) return;
+    if (D) return toast(e.message, true);
+    $('err-msg').textContent = e.message; $('err').hidden = false;
+  });
+}
+
+/* ---------- sign-in ---------- */
+function hideAll() { ['loading', 'signin', 'noaccess', 'err', 'app'].forEach(function (id) { $(id).hidden = true; }); closeBooking(); }
+function showSignIn(msg) {
+  hideAll(); D = null;
+  $('refresh').hidden = true; $('signout').hidden = true;
+  $('me').textContent = 'Pinchbeck Elementary PTA';
+  $('f-email').hidden = false; $('f-code').hidden = true;
+  $('s-err').textContent = msg || '';
+  $('signin').hidden = false;
+}
+function signOut() {
+  if (TOKEN) api('signout').catch(function () {});
+  saveToken(''); showSignIn();
+}
+$('f-email').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var email = $('s-email').value.trim(), btn = $('s-send');
+  btn.disabled = true; $('s-err').textContent = '';
+  api('sendCode', { email: email }).then(function (r) {
+    btn.disabled = false;
+    $('s-sent').textContent = r.message;
+    $('f-email').hidden = true; $('f-code').hidden = false; $('s-code').value = ''; $('s-code').focus();
+  }, function (err) { btn.disabled = false; $('s-err').textContent = err.message; });
+});
+$('f-code').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var btn = $('s-verify');
+  btn.disabled = true; $('s-err').textContent = '';
+  api('verify', { email: $('s-email').value.trim(), code: $('s-code').value }).then(function (r) {
+    btn.disabled = false; saveToken(r.token); load();
+  }, function (err) {
+    btn.disabled = false;
+    if (/NO_ACCESS/.test(err.message)) return showNoAccess();
+    $('s-err').textContent = err.message;
+  });
+});
+$('s-back').addEventListener('click', function () { $('f-code').hidden = true; $('f-email').hidden = false; $('s-err').textContent = ''; });
+$('signout').addEventListener('click', signOut);
+
+function showNoAccess() { hideAll(); $('refresh').hidden = true; $('signout').hidden = true; $('noaccess').hidden = false; }
+
+/* ---------- render ---------- */
+function render() {
+  $('me').textContent = D.me ? 'Signed in as ' + D.me : 'Pinchbeck Elementary PTA';
+  $('l-sheet').href = D.sheetUrl; $('l-page').href = D.bookingPage;
+  var b = D.bookings, t = D.today;
+  var month = Number(t.slice(5, 7)), yr = Number(t.slice(0, 4));
+  var sy = (month >= 7 ? yr : yr - 1) + '-07-01';         // school year starts July 1
+  $('k-up').textContent = b.filter(function (x) { return x.status === ST.PAID && x.day >= t; }).length;
+  $('k-pend').textContent = b.filter(function (x) { return x.status === ST.P && !x.holdPassed; }).length;
+  var na = b.filter(attn).length;
+  $('k-attn').textContent = na; $('k-attn-box').classList.toggle('warn', na > 0);
+  $('k-money').textContent = '$' + b.filter(function (x) { return x.status === ST.PAID && x.day >= sy; }).reduce(function (s, x) { return s + x.amount; }, 0);
+  renderList(); renderCal(); renderBlocked();
+}
+
+function renderList() {
+  var q = $('q').value.trim().toLowerCase(), t = D.today;
+  var rows = D.bookings.filter(function (b) {
+    if (q) return (b.name + ' ' + b.email + ' ' + b.ref + ' ' + b.occasion).toLowerCase().indexOf(q) > -1;
+    if (filter === 'upcoming') return b.day >= t && live(b);
+    if (filter === 'pending') return b.status === ST.P;
+    if (filter === 'attention') return attn(b);
+    if (filter === 'past') return b.day < t && b.status === ST.PAID;
+    if (filter === 'ended') return b.status === ST.REL || b.status === ST.EXP || b.status === ST.CAN;
+    return true;
+  });
+  var desc = filter === 'past' || filter === 'ended';
+  rows.sort(function (a, c) { return desc ? (a.day < c.day ? 1 : -1) : (a.day > c.day ? 1 : -1); });
+  if (!rows.length) {
+    $('list').innerHTML = '<div class="empty"><b>Nothing here</b>' + (q ? 'No bookings match “' + esc(q) + '”.' : 'No bookings in this list.') + '</div>';
+    return;
+  }
+  var html = '', lastM = '';
+  rows.forEach(function (b) {
+    var d = d8(b.day), m = MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+    if (m !== lastM) { html += '<div class="mhead">' + m + '</div>'; lastM = m; }
+    html += '<button class="bk" type="button" data-ref="' + esc(b.ref) + '">' +
+      '<span class="dbox"><small>' + d.toLocaleDateString('en-US', { weekday: 'short' }) + '</small><b>' + d.getDate() + '</b></span>' +
+      '<span class="mid"><b>' + (attn(b) ? '<span class="flag">⚠ </span>' : '') + esc(b.name || '(no name)') + '</b>' +
+      '<span>' + esc(b.ref) + ' · ' + esc(b.rate) + ' $' + b.amount + (b.occasion ? ' · ' + esc(b.occasion) : '') + '</span></span>' +
+      '<span class="st ' + stClass(b.status) + '">' + esc(stLabel(b)) + '</span></button>';
+  });
+  $('list').innerHTML = html;
+}
+
+function dayState(k) {
+  var bs = D.bookings.filter(function (b) { return b.day === k && live(b); });
+  if (bs.some(function (b) { return b.status === ST.PAID; })) return { cls: 'paid', bs: bs };
+  if (bs.length) return { cls: 'p', bs: bs };
+  var bl = D.blocked.filter(function (x) { return k >= x.from && k <= x.to; });
+  if (bl.length) return { cls: 'closed', bl: bl, bs: [] };
+  return { cls: k >= D.today ? 'free' : '', bs: [] };
+}
+
+function renderCal() {
+  if (!view) return;
+  $('cal-title').textContent = MONTHS[view.getMonth()] + ' ' + view.getFullYear();
+  var html = DOW.map(function (x) { return '<div class="dow">' + x + '</div>'; }).join('');
+  var first = new Date(view.getFullYear(), view.getMonth(), 1).getDay();
+  var dim = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+  for (var i = 0; i < first; i++) html += '<div class="day blank"></div>';
+  for (var n = 1; n <= dim; n++) {
+    var k = key(new Date(view.getFullYear(), view.getMonth(), n)), s = dayState(k);
+    var label = nice(k) + (s.cls === 'paid' ? ', paid booking' : s.cls === 'p' ? ', waiting to pay' : s.cls === 'closed' ? ', blocked' : s.cls === 'free' ? ', open' : '');
+    html += '<button type="button" class="day ' + s.cls + (k === D.today ? ' today' : '') + (k === selDay ? ' sel' : '') + '" data-day="' + k + '" aria-label="' + esc(label) + '">' +
+      n + (s.cls && s.cls !== 'free' ? '<i></i>' : '') + '</button>';
+  }
+  $('cal').innerHTML = html;
+  renderDayInfo();
+}
+
+function renderDayInfo() {
+  var box = $('dayinfo');
+  if (!selDay || selDay.slice(0, 7) !== key(view).slice(0, 7)) { box.hidden = true; return; }
+  var s = dayState(selDay), all = D.bookings.filter(function (b) { return b.day === selDay; });
+  var html = '<h3>' + esc(nice(selDay)) + '</h3>';
+  if (s.bl) html += s.bl.map(function (x) { return '<p style="margin:0 0 8px"><span class="st can">Blocked</span> ' + esc(x.reason || 'No reason given') + '</p>'; }).join('');
+  if (all.length) {
+    html += '<div class="list" style="margin:0">' + all.map(function (b) {
+      return '<button class="bk" type="button" data-ref="' + esc(b.ref) + '"><span class="mid"><b>' + esc(b.name) + '</b><span>' + esc(b.ref) + '</span></span><span class="st ' + stClass(b.status) + '">' + esc(stLabel(b)) + '</span></button>';
+    }).join('') + '</div>';
+  } else if (!s.bl) {
+    html += '<p class="muted" style="margin:0">' + (selDay >= D.today ? 'Open. No bookings on this date.' : 'No bookings on this date.') + '</p>';
+  }
+  box.innerHTML = html; box.hidden = false;
+}
+
+function renderBlocked() {
+  var rows = D.blocked.filter(function (x) { return x.to >= D.today; }).sort(function (a, b) { return a.from > b.from ? 1 : -1; });
+  if (!rows.length) { $('blist').innerHTML = '<div class="empty"><b>No upcoming blocked dates</b>Add one above.</div>'; return; }
+  $('blist').innerHTML = rows.map(function (x) {
+    var range = x.from === x.to ? short(x.from) : short(x.from) + ' – ' + short(x.to);
+    return '<div class="blk"><div class="mid"><b>' + esc(range) + '</b><span>' + esc(x.reason || 'No reason given') + '</span></div>' +
+      '<button class="btn btn-bad btn-sm" type="button" data-unblock="' + x.row + '">Remove</button></div>';
+  }).join('');
+}
+
+/* ---------- booking detail ---------- */
+function openBooking(ref) {
+  var b = D.bookings.filter(function (x) { return x.ref === ref; })[0];
+  if (!b) { closeBooking(); return; }
+  open = ref;
+  $('d-title').textContent = b.name || '(no name)';
+  $('d-sub').innerHTML = esc(b.ref) + ' · <span class="st ' + stClass(b.status) + '">' + esc(stLabel(b)) + '</span>';
+  var w = attn(b) ? b.notes.split('\n').filter(function (l) { return /⚠/.test(l); }).join('\n') : '';
+  $('d-warn').textContent = w; $('d-warn').hidden = !w;
+  var rows = [['Date', nice(b.day)], ['Email', b.email, 'sel'], ['Occasion', b.occasion || '—'], ['Rock plan', b.plan || '—'],
+    ['Rate', b.rate + ' · $' + b.amount], ['Requested', b.requested || '—']];
+  if (b.status === ST.P || b.status === ST.EXP) rows.push([b.status === ST.EXP || b.holdPassed ? 'Hold ended' : 'Hold until', b.hold || '—']);
+  if (b.paidOn) rows.push(['Paid on', b.paidOn]);
+  $('d-rows').innerHTML = rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd' + (r[2] ? ' class="' + r[2] + '"' : '') + '>' + esc(r[1]) + '</dd></div>'; }).join('');
+
+  var acts = '';
+  if (b.status !== ST.PAID) acts += '<button class="btn btn-y full" type="button" data-act="paid">Mark Paid</button>';
+  if (b.status === ST.PAID || b.status === ST.P) {
+    acts += '<button class="btn btn-bad" type="button" data-act="release">Release date</button>';
+    acts += '<button class="btn btn-bad" type="button" data-act="cancel">Cancel booking</button>';
+  }
+  acts += '<button class="btn btn-w full" type="button" data-copy="' + esc(b.email) + '">Copy email address</button>';
+  $('d-acts').innerHTML = acts;
+  $('d-move').hidden = !(b.status === ST.PAID || b.status === ST.P || b.status === ST.EXP);
+  $('d-day').value = ''; $('d-day').min = D.today;
+  $('d-movehint').textContent = b.status === ST.EXP ? 'Pick an open date, then tap Mark Paid to confirm this family.' : "The chair gets an email about the change. The family's reminder goes out before the new date.";
+  $('d-notes').value = b.notes;
+  $('scrim').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeBooking() { open = null; $('scrim').hidden = true; document.body.style.overflow = ''; }
+
+/* ---------- events ---------- */
+document.addEventListener('click', function (e) {
+  var el;
+  if ((el = e.target.closest('[data-tab]'))) {
+    tab = el.dataset.tab;
+    document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x === el)); });
+    ['bookings', 'calendar', 'blocked'].forEach(function (t) { $('t-' + t).hidden = t !== tab; });
+    return;
+  }
+  if ((el = e.target.closest('[data-go]'))) {
+    filter = el.dataset.go; $('q').value = '';
+    document.querySelector('[data-tab="bookings"]').click();
+    syncChips(); renderList(); return;
+  }
+  if ((el = e.target.closest('[data-f]'))) { filter = el.dataset.f; syncChips(); renderList(); return; }
+  if ((el = e.target.closest('[data-ref]'))) { openBooking(el.dataset.ref); return; }
+  if ((el = e.target.closest('[data-day]'))) { selDay = el.dataset.day; renderCal(); return; }
+  if ((el = e.target.closest('[data-act]'))) {
+    var act = el.dataset.act;
+    if ((act === 'release' || act === 'cancel') && !el.classList.contains('armed')) {
+      el.classList.add('armed'); el.textContent = 'Tap again to confirm';
+      setTimeout(function () { if (el.isConnected) { el.classList.remove('armed'); el.textContent = act === 'release' ? 'Release date' : 'Cancel booking'; } }, 4000);
+      return;
+    }
+    var ref = open;
+    call('update', { ref: ref, action: act }, function () {
+      toast(act === 'paid' ? 'Marked Paid. The family gets their confirmation within about 10 minutes.' : act === 'release' ? 'Date released.' : 'Booking canceled.');
+      openBooking(ref);
+    }, el);
+    return;
+  }
+  if ((el = e.target.closest('[data-copy]'))) {
+    var txt = el.dataset.copy;
+    try { navigator.clipboard.writeText(txt).then(function () { toast('Copied ' + txt); }, function () { toast(txt); }); } catch (err) { toast(txt); }
+    return;
+  }
+  if ((el = e.target.closest('[data-unblock]'))) {
+    if (!el.classList.contains('armed')) { el.classList.add('armed'); el.textContent = 'Tap to confirm'; return; }
+    var row = Number(el.dataset.unblock), x = D.blocked.filter(function (y) { return y.row === row; })[0];
+    if (x) call('unblock', x, function () { toast('Blocked dates removed.'); }, el);
+    return;
+  }
+  if (e.target === $('scrim')) closeBooking();
+});
+function syncChips() { document.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.f === filter)); }); }
+
+$('q').addEventListener('input', renderList);
+$('refresh').addEventListener('click', load);
+$('d-close').addEventListener('click', closeBooking);
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('scrim').hidden) closeBooking(); });
+$('prev').addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); renderCal(); });
+$('next').addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); renderCal(); });
+$('d-movebtn').addEventListener('click', function () {
+  var day = $('d-day').value, ref = open;
+  if (!day) return toast('Pick a new date first.', true);
+  call('update', { ref: ref, action: 'move', day: day }, function () { toast('Moved to ' + short(day) + '.'); openBooking(ref); }, this);
+});
+$('d-savenote').addEventListener('click', function () {
+  var ref = open;
+  call('update', { ref: ref, action: 'note', note: $('d-notes').value }, function () { toast('Note saved.'); openBooking(ref); }, this);
+});
+$('b-add').addEventListener('click', function () {
+  var from = $('b-from').value, to = $('b-to').value, why = $('b-why').value.trim();
+  if (!from) return toast('Pick the first date to block.', true);
+  call('block', { from: from, to: to, reason: why }, function (data) {
+    $('b-from').value = ''; $('b-to').value = ''; $('b-why').value = '';
+    toast(data.warning || 'Dates blocked.', !!data.warning);
+  }, this);
+});
+
+load();
+</script>
+</body>
+</html>
