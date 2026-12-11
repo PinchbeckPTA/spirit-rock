@@ -118,6 +118,23 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
 .done h2{font-size:1.9rem;margin:10px 0 6px}
 .ref{display:inline-block;font-family:var(--display);font-weight:800;font-size:1.7rem;letter-spacing:.05em;background:var(--yellow-soft);border:1px solid var(--yellow-line);border-radius:12px;padding:6px 18px;margin:12px 0 6px}
 .done .actions{justify-content:center}
+.reflist{list-style:none;margin:14px auto 8px;padding:0;display:grid;gap:8px;max-width:420px;text-align:left}
+.reflist li{display:flex;align-items:center;gap:12px;background:var(--yellow-soft);border:1px solid var(--yellow-line);border-radius:12px;padding:10px 14px}
+.reflist .rd{flex:1;min-width:0;font-weight:700;font-size:.92rem}
+.reflist .rn{font-family:var(--display);font-weight:800;font-size:1.25rem;letter-spacing:.04em;white-space:nowrap}
+.qty{background:var(--ice);border:1px solid var(--open-line);border-radius:12px;padding:10px 14px;font-size:.92rem;max-width:520px;margin:10px auto 0;text-align:left}
+.picklist{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.picklist span{background:var(--yellow);border:1px solid var(--yellow-dark);border-radius:99px;padding:3px 10px;font-weight:800;font-size:.82rem}
+.clearsel{background:none;border:0;color:var(--navy);font-weight:700;text-decoration:underline;font-size:.82rem;padding:0;margin-left:4px}
+.mine{background:var(--yellow-soft);border:1px solid var(--yellow-line);border-radius:18px;padding:16px 18px;margin:0 0 18px}
+.mine h3{font-size:1.1rem;margin:0 0 4px}
+.mine p{margin:0 0 10px;font-size:.92rem}
+.mine ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.mine li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;background:var(--white);border:1px solid var(--yellow-line);border-radius:10px;padding:8px 12px;font-size:.9rem}
+.mine li b{font-family:var(--display);letter-spacing:.03em}
+.mine li .t{margin-left:auto;color:var(--muted);font-size:.82rem}
+.mine .actions{margin-top:0}
+.mine .hide{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.82rem;padding:0;margin-top:10px}
 .other{display:block;margin-top:12px;font-size:.9rem;color:var(--navy);font-weight:700}
 
 .side{display:grid;gap:14px}
@@ -166,10 +183,22 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
     <main>
       <div id="loading" class="card loading">Loading the calendar…</div>
 
+      <!-- unpaid bookings remembered on this device -->
+      <div class="mine" id="mine" role="region" aria-label="Your unpaid bookings" hidden>
+        <h3 id="mine-title">You have an unpaid booking</h3>
+        <p>Pay soon so you don't lose <span id="mine-it">it</span>. Enter <span id="mine-each">this booking number</span> at checkout.</p>
+        <ul id="mine-list"></ul>
+        <div class="actions">
+          <a class="btn btn-y" id="mine-pay" href="#" target="_blank" rel="noopener">Pay now →</a>
+          <button class="btn btn-w" id="mine-copy" type="button">Copy booking numbers</button>
+        </div>
+        <button class="hide" id="mine-hide" type="button">Hide this</button>
+      </div>
+
       <!-- 1. date -->
       <section id="s1" hidden>
         <h2 class="sec-title">Choose your date</h2>
-        <p class="intro">One family per day. Dates are first come, first served.</p>
+        <p class="intro">One family per day, first come, first served. Want more than one day? Tap each date you'd like.</p>
         <div class="card">
           <div class="calhead">
             <h3 id="mlabel"></h3>
@@ -180,7 +209,7 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
           <div class="grid" id="days" style="margin-top:4px"></div>
           <div class="legend">
             <span><i style="background:var(--sky);border-color:var(--open-line)"></i>Available</span>
-            <span><i style="background:var(--yellow);border-color:var(--yellow-dark)"></i>Selected</span>
+            <span><i style="background:var(--yellow);border-color:var(--yellow-dark)"></i>Your picks</span>
             <span><i style="background:var(--booked)"></i>Reserved</span>
             <span><i style="background:var(--closed);border-color:var(--closed-ink)"></i>School closed</span>
             <span><i style="background:var(--tile)"></i>Unavailable</span>
@@ -188,7 +217,7 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
           <p class="dayinfo" id="dayinfo" role="status" hidden></p>
           <ul class="monthnotes" id="monthnotes" hidden></ul>
           <div class="foot">
-            <div id="picked"><small>Select an available date to continue.</small></div>
+            <div id="picked"><small>Tap an available date to continue.</small></div>
             <button class="btn btn-y" id="go2" disabled>Continue →</button>
           </div>
         </div>
@@ -249,8 +278,9 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
           <span class="badge">Pending payment</span>
           <h2>Request received!</h2>
           <p class="muted" id="c-line" style="margin:0"></p>
-          <div class="ref" id="c-ref"></div>
-          <p class="muted" style="margin:0">Pay now to lock in your date. You'll log in to Membership Toolkit and enter this booking number at checkout.</p>
+          <ul class="reflist" id="c-refs"></ul>
+          <p class="muted" id="c-how" style="margin:0"></p>
+          <p class="qty" id="c-qty" hidden></p>
           <div class="actions">
             <a class="btn btn-y" id="paynow" href="#" target="_blank" rel="noopener">Pay now in Membership Toolkit →</a>
             <button class="btn btn-w" id="copy" type="button">Copy booking number</button>
@@ -285,7 +315,7 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
     <span class="modal-icon" aria-hidden="true">🔒</span>
     <h3 id="lm-title">Log in to pay</h3>
     <p>Payment happens in Membership Toolkit. If you're not logged in, it will ask you to log in first, then take you straight to the payment form. PTA members see the $10 rate once logged in.</p>
-    <p>Your booking number is <b id="lm-ref"></b>. You'll enter it at checkout.</p>
+    <p id="lm-refline">Your booking number is <b id="lm-ref"></b>. You'll enter it at checkout.</p>
     <div class="modal-actions">
       <a class="btn btn-y" id="lm-direct" href="#" target="_blank" rel="noopener">Continue to payment →</a>
     </div>
@@ -297,7 +327,7 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var S = { cal: null, view: null, sel: null, rate: 'member', step: 1, result: null, busy: false };
+  var S = { cal: null, view: null, sels: [], rate: 'member', step: 1, result: null, busy: false, mine: [] };
   var DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -329,7 +359,7 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
     return api('getCalendar').then(function (cal) {
       S.cal = cal;
       if (!S.view) { var s = fromKey(cal.start); S.view = new Date(s.getFullYear(), s.getMonth(), 1); }
-      if (S.sel && cal.unavailable[S.sel]) S.sel = null;
+      S.sels = S.sels.filter(function (k) { return !cal.unavailable[k] && k >= cal.start && k <= cal.end; });
       $('o-member').textContent = $('s-member').textContent = money(cal.rates.member);
       $('o-community').textContent = $('s-community').textContent = money(cal.rates.community);
       $('hold').textContent = cal.holdHours;
@@ -338,6 +368,7 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
       $('guidelines').innerHTML = '<b>I agree:</b> ' + g;
       $('loading').hidden = true;
       renderCal(); show(S.step);
+      checkMine();
     }).catch(function () {
       $('loading').textContent = 'The calendar could not load. Please refresh the page.';
     });
@@ -379,7 +410,8 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
       var kind = st === 'open' ? 'open' : st === 'booked' ? 'booked' : w ? 'closed' : '';
       b.type = 'button'; b.dataset.day = k;
       b.innerHTML = '<span class="num">' + n + '</span>' + (kind === 'booked' ? '<span class="tag">Reserved</span>' : kind === 'closed' ? '<span class="tag">Closed</span>' : '');
-      b.className = 'day' + (kind ? ' ' + kind : '') + (S.sel === k ? ' sel' : '');
+      b.className = 'day' + (kind ? ' ' + kind : '') + (S.sels.indexOf(k) > -1 ? ' sel' : '');
+      if (st === 'open') b.setAttribute('aria-pressed', String(S.sels.indexOf(k) > -1));
       b.setAttribute('aria-label', nice(k) + ', ' + (st === 'open' ? 'available' : w ? w : 'unavailable'));
       if (w) { b.title = w; b.setAttribute('aria-disabled', 'true'); }
       else if (st !== 'open') b.disabled = true;
@@ -403,8 +435,11 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
     var s = fromKey(S.cal.start), e = fromKey(S.cal.end);
     $('prev').disabled = v <= new Date(s.getFullYear(), s.getMonth(), 1);
     $('next').disabled = v >= new Date(e.getFullYear(), e.getMonth(), 1);
-    $('go2').disabled = !S.sel;
-    $('picked').innerHTML = S.sel ? '<small>Selected date</small><b>' + esc(nice(S.sel)) + '</b>' : '<small>Select an available date to continue.</small>';
+    $('go2').disabled = !S.sels.length;
+    if (!S.sels.length) $('picked').innerHTML = '<small>Tap an available date to continue.</small>';
+    else if (S.sels.length === 1) $('picked').innerHTML = '<small>Your date</small><b>' + esc(nice(S.sels[0])) + '</b>';
+    else $('picked').innerHTML = '<small>' + S.sels.length + ' dates picked · ' + money(S.cal.rates.member * S.sels.length) + ' member / ' + money(S.cal.rates.community * S.sels.length) + ' non-member <button class="clearsel" type="button" id="clearsel">Clear</button></small>' +
+      '<div class="picklist">' + S.sels.map(function (k) { return '<span>' + esc(fromKey(k).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })) + '</span>'; }).join('') + '</div>';
   }
 
   function show(n) {
@@ -415,9 +450,16 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
       li.className = s === n ? 'on' : s < n ? 'done' : '';
       li.querySelector('.n').textContent = s < n ? '✓' : s;
     });
-    Array.prototype.forEach.call(document.querySelectorAll('.d-date'), function (e) { e.textContent = S.sel ? nice(S.sel) : ''; });
+    Array.prototype.forEach.call(document.querySelectorAll('.d-date'), function (e) { e.textContent = datesText(); });
+    $('mine').hidden = n === 4 || !S.mine.length;
     try { window.scrollTo(0, 0); } catch (e) {}
   }
+
+  function datesText() {
+    if (S.sels.length === 1) return nice(S.sels[0]);
+    return S.sels.map(function (k) { return fromKey(k).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); }).join(' · ');
+  }
+  function plural(n, one, many) { return n === 1 ? one : many; }
 
   function setRate(r) {
     S.rate = r;
@@ -429,11 +471,17 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
     var d = e.target.closest('[data-day]');
     if (!d) return;
     if (d.getAttribute('aria-disabled') === 'true') { showInfo(d.dataset.day); return; }
-    if (!d.disabled) { S.sel = d.dataset.day; renderCal(); }
+    if (d.disabled) return;
+    var k = d.dataset.day, i = S.sels.indexOf(k);
+    if (i > -1) S.sels.splice(i, 1);
+    else if (S.sels.length >= (S.cal.maxDays || 5)) { toast('You can pick up to ' + (S.cal.maxDays || 5) + ' dates at a time.'); return; }
+    else { S.sels.push(k); S.sels.sort(); }
+    renderCal();
   });
+  document.addEventListener('click', function (e) { if (e.target.id === 'clearsel') { S.sels = []; renderCal(); } });
   $('prev').onclick = function () { S.view = new Date(S.view.getFullYear(), S.view.getMonth() - 1, 1); renderCal(); };
   $('next').onclick = function () { S.view = new Date(S.view.getFullYear(), S.view.getMonth() + 1, 1); renderCal(); };
-  $('go2').onclick = function () { if (S.sel) show(2); };
+  $('go2').onclick = function () { if (S.sels.length) show(2); };
   Array.prototype.forEach.call(document.querySelectorAll('.chg'), function (b) { b.onclick = function () { show(1); }; });
   $('back1').onclick = function () { show(1); };
   $('back2').onclick = function () { show(2); };
@@ -447,11 +495,13 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
     if (!$('f-plan').value.trim()) { $('err2').textContent = 'Tell us briefly what you plan to paint on the rock.'; $('f-plan').focus(); return; }
     if (!$('f-agree').checked) { $('err2').textContent = 'Please check the box to agree to the guidelines.'; return; }
     $('err2').textContent = '';
-    var amt = S.cal.rates[S.rate];
-    var rows = [['Contact', name], ['Email', email], ['Occasion', $('f-occ').value.trim() || '—'], ['Rock plan', $('f-plan').value.trim()], ['Rate', S.rate === 'member' ? 'PTA member' : 'Non-member']];
+    var n = S.sels.length, each = S.cal.rates[S.rate], amt = each * n;
+    var rows = [[plural(n, 'Date', n + ' dates'), datesText()], ['Contact', name], ['Email', email], ['Occasion', $('f-occ').value.trim() || '—'], ['Rock plan', $('f-plan').value.trim()], ['Rate', S.rate === 'member' ? 'PTA member' : 'Non-member']];
+    if (n > 1) rows.push(['Price', money(each) + ' × ' + n + ' days']);
     $('rows').innerHTML = rows.map(function (r) { return '<div><dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('');
     $('r-total').textContent = money(amt);
-    $('r-note').textContent = 'Nothing is charged here. Next you’ll pay ' + money(amt) + ' in Membership Toolkit. We hold your date for ' + S.cal.holdHours + ' hours.';
+    $('r-note').textContent = 'Nothing is charged here. Next you’ll pay ' + money(amt) + ' in Membership Toolkit. We hold ' + plural(n, 'your date', 'your dates') + ' for ' + S.cal.holdHours + ' hours.';
+    $('submit').textContent = n > 1 ? 'Request these ' + n + ' dates →' : 'Request this date →';
     $('err3').textContent = '';
     show(3);
   };
@@ -461,53 +511,124 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
     S.busy = true;
     var btn = $('submit'); btn.disabled = true; btn.textContent = 'Saving…';
     api('requestDate', {
-      day: S.sel, rate: S.rate, name: $('f-name').value, email: $('f-email').value,
+      day: S.sels[0], days: S.sels.slice(), rate: S.rate, name: $('f-name').value, email: $('f-email').value,
       occasion: $('f-occ').value, plan: $('f-plan').value, agree: $('f-agree').checked, website: $('f-website').value
     }).then(function (r) {
       if (!r || !r.ok) {
         $('err3').textContent = (r && r.error) || 'Something went wrong. Please try again.';
-        if (r && r.taken) { S.sel = null; return load().then(function () { show(1); toast('That date was just taken. Please pick another.'); }); }
+        if (r && r.taken) {
+          var gone = r.takenDays || S.sels.slice();
+          S.sels = S.sels.filter(function (k) { return gone.indexOf(k) < 0; });
+          return load().then(function () { show(1); toast((r.error || 'A date was just taken.') + ' Your other picks are still selected.'); });
+        }
         return;
       }
+      if (!r.bookings) r.bookings = [{ ref: r.ref, day: r.day, amount: r.amount }];   // older server
+      if (!r.total) r.total = r.amount;
       S.result = r;
-      $('c-line').innerHTML = 'We’re holding <b>' + esc(nice(r.day)) + '</b> until ' + esc(r.holdUntil) + '.';
-      $('c-ref').textContent = r.ref;
+      var n = r.bookings.length;
+      $('c-line').innerHTML = 'We’re holding ' + plural(n, 'your date', 'your ' + n + ' dates') + ' until <b>' + esc(r.holdUntil) + '</b>.';
+      $('c-refs').innerHTML = r.bookings.map(function (b) {
+        return '<li><span class="rd">' + esc(nice(b.day)) + '</span><span class="rn">' + esc(b.ref) + '</span></li>';
+      }).join('');
+      $('c-how').textContent = n > 1
+        ? 'Pay now to lock in your dates. In Membership Toolkit, enter each booking number at checkout.'
+        : 'Pay now to lock in your date. You’ll log in to Membership Toolkit and enter this booking number at checkout.';
+      $('c-qty').hidden = n < 2;
+      $('c-qty').innerHTML = '<b>Paying for ' + n + ' dates in one checkout:</b> set the quantity to <b>' + n + '</b>, then type one booking number in each box (#1, #2…).';
+      $('copy').textContent = plural(n, 'Copy booking number', 'Copy booking numbers');
       var pay = $('paynow');
-      if (r.payUrl) { pay.href = r.payUrl; pay.textContent = 'Pay ' + money(r.amount) + ' now in Membership Toolkit →'; pay.hidden = false; }
+      if (r.payUrl) { pay.href = r.payUrl; pay.textContent = 'Pay ' + money(r.total) + ' now in Membership Toolkit →'; pay.hidden = false; }
       else pay.hidden = true;
+      remember(r);
       $('other').hidden = !r.otherPayUrl; if (r.otherPayUrl) $('other').href = r.otherPayUrl;
       show(4);
     }).catch(function () {
       $('err3').textContent = 'We couldn’t save your request. Please check your connection and try again.';
-    }).then(function () { S.busy = false; btn.disabled = false; btn.textContent = 'Request this date →'; });
+    }).then(function () { S.busy = false; btn.disabled = false; btn.textContent = S.sels.length > 1 ? 'Request these ' + S.sels.length + ' dates →' : 'Request this date →'; });
   };
 
   function loginUrl(u) {
     try { var x = new URL(u); return x.origin + '/login-form?r=' + encodeURIComponent(x.pathname + x.search); } catch (e) { return u; }
   }
   function closeLogin() { $('login-modal').hidden = true; $('paynow').focus(); }
-  $('paynow').onclick = function (e) {
-    var u = S.result && S.result.payUrl; if (!u) return;
+  function openPay(e, u, list) {
+    if (!u) return;
     e.preventDefault();
-    $('lm-ref').textContent = S.result.ref;
+    var refs = list.map(function (b) { return b.ref; });
+    $('lm-refline').innerHTML = refs.length > 1
+      ? 'Your booking numbers are <b>' + refs.map(esc).join(', ') + '</b>. Set the quantity to <b>' + refs.length + '</b> and enter one number in each box at checkout.'
+      : 'Your booking number is <b>' + esc(refs[0]) + '</b>. You’ll enter it at checkout.';
     $('lm-direct').href = u;
     $('login-modal').hidden = false;
     $('lm-direct').focus();
-  };
+  }
+  $('paynow').onclick = function (e) { if (S.result) openPay(e, S.result.payUrl, S.result.bookings); };
+  $('mine-pay').onclick = function (e) { openPay(e, S.mine.length && S.mine[0].payUrl, S.mine); };
   $('lm-direct').addEventListener('click', function () { setTimeout(closeLogin, 300); });
   $('lm-close').onclick = closeLogin;
   $('login-modal').addEventListener('click', function (e) { if (e.target === $('login-modal')) closeLogin(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('login-modal').hidden) closeLogin(); });
 
-  $('copy').onclick = function () {
-    var ref = S.result && S.result.ref; if (!ref) return;
+  function copyRefs(list) {
+    var ref = list.map(function (b) { return b.ref; }).join(', '); if (!ref) return;
+    var said = list.length > 1 ? 'Your booking numbers are ' + ref : 'Your booking number is ' + ref;
     try {
-      navigator.clipboard.writeText(ref).then(function () { toast('Copied ' + ref); }, function () { toast('Your booking number is ' + ref); });
-    } catch (e) { toast('Your booking number is ' + ref); }
-  };
+      navigator.clipboard.writeText(ref).then(function () { toast('Copied ' + ref); }, function () { toast(said); });
+    } catch (e) { toast(said); }
+  }
+  $('copy').onclick = function () { if (S.result) copyRefs(S.result.bookings); };
+  $('mine-copy').onclick = function () { copyRefs(S.mine); };
+
+  // ---- Unpaid bookings remembered on this device (only booking numbers, dates and the pay link) ----
+  var MINE_KEY = 'psrMyBookings';
+  function readMine() { try { return JSON.parse(localStorage.getItem(MINE_KEY) || '[]') || []; } catch (e) { return []; } }
+  function writeMine(list) { try { list.length ? localStorage.setItem(MINE_KEY, JSON.stringify(list)) : localStorage.removeItem(MINE_KEY); } catch (e) {} }
+  function remember(r) {
+    var list = readMine().filter(function (x) { return !r.bookings.some(function (b) { return b.ref === x.ref; }); });
+    r.bookings.forEach(function (b) { list.push({ ref: b.ref, day: b.day, amount: b.amount, holdMs: r.holdMs || 0, payUrl: r.payUrl || '' }); });
+    writeMine(list.slice(-10));
+  }
+  function renderMine() {
+    var list = S.mine, n = list.length;
+    if (!n) { $('mine').hidden = true; return; }
+    $('mine-title').textContent = n > 1 ? 'You have ' + n + ' unpaid bookings' : 'You have an unpaid booking';
+    $('mine-it').textContent = plural(n, 'it', 'them');
+    $('mine-each').textContent = plural(n, 'this booking number', 'each booking number');
+    $('mine-list').innerHTML = list.map(function (b) {
+      var left = b.holdMs ? 'Held until ' + new Date(b.holdMs).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+      return '<li><span>' + esc(nice(b.day)) + '</span><b>' + esc(b.ref) + '</b><span class="t">' + esc(left) + '</span></li>';
+    }).join('');
+    var total = list.reduce(function (t, b) { return t + (Number(b.amount) || 0); }, 0);
+    $('mine-pay').textContent = 'Pay ' + money(total) + ' now →';
+    $('mine-pay').hidden = !list[0].payUrl;
+    $('mine-copy').textContent = plural(n, 'Copy booking number', 'Copy booking numbers');
+    $('mine').hidden = S.step === 4;
+  }
+  // Asks the booking sheet which saved numbers are still waiting for payment, and forgets the rest.
+  function checkMine() {
+    var saved = readMine(), now = Date.now();
+    saved = saved.filter(function (b) { return b.ref && b.day >= S.cal.today && (!b.holdMs || b.holdMs > now); });
+    writeMine(saved);
+    if (!saved.length) { S.mine = []; renderMine(); return; }
+    fetch(BOOKING_API + '?api=status&refs=' + encodeURIComponent(saved.map(function (b) { return b.ref; }).join(',')), { credentials: 'omit', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || !res.ok) return;
+        saved = saved.filter(function (b) {
+          var x = res.refs[b.ref];
+          if (!x || x.status !== 'Pending payment') return false;            // paid, released or expired: forget it
+          if (x.holdMs) b.holdMs = x.holdMs;
+          return !b.holdMs || b.holdMs > Date.now();
+        });
+        writeMine(saved); S.mine = saved; renderMine();
+      })
+      .catch(function () { S.mine = saved; renderMine(); });                // offline: show what we have
+  }
+  $('mine-hide').onclick = function () { writeMine([]); S.mine = []; renderMine(); };
 
   $('again').onclick = function () {
-    S.sel = null; S.result = null; $('f-agree').checked = false; $('f-occ').value = ''; $('f-plan').value = ''; $('plan-count').textContent = '0 / 200';
+    S.sels = []; S.result = null; $('f-agree').checked = false; $('f-occ').value = ''; $('f-plan').value = ''; $('plan-count').textContent = '0 / 200';
     load().then(function () { show(1); });
   };
 
