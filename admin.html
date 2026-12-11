@@ -164,19 +164,28 @@ textarea{resize:vertical;min-height:70px}
 .linkbtn{background:none;border:0;color:var(--blue);font-weight:700;text-decoration:underline;margin-top:12px;font-size:.9rem}
 .serr{color:var(--bad);font-weight:700;min-height:1.2em;margin:12px 0 0}
 .fine{font-size:.8rem;margin:6px 0 0}
+.stepper{display:flex;align-items:center;gap:8px;margin:6px 0 10px}
+.stepper button{width:46px;height:46px;border-radius:12px;border:1px solid #cadbe9;background:var(--white);font-size:1.4rem;font-weight:800}
+.stepper input{width:90px;text-align:center;font-family:var(--display);font-weight:800;font-size:1.4rem!important;padding:8px}
+.stepper span{font-weight:800}
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.presets button{border:1px solid var(--line);background:var(--white);border-radius:99px;padding:6px 12px;font-weight:800;font-size:.84rem;color:var(--muted)}
+.presets button[aria-pressed="true"]{background:var(--sky);border-color:var(--open-line);color:var(--navy)}
+.cur{display:inline-block;background:var(--yellow-soft);border:1px solid var(--yellow-line);border-radius:99px;padding:2px 10px;font-weight:800;font-size:.85rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* desktop: bookings on the left, calendar + blocked dates on the right, no tabs */
 @media (min-width:1000px){
   .wrap{max-width:1240px}
   #app{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:22px;align-items:start;
-       grid-template-areas:"kpis kpis" "book cal" "book blk" "links blk"}
+       grid-template-areas:"kpis kpis" "book cal" "book blk" "book set" "links set"}
   .kpis{grid-area:kpis;margin-bottom:6px}
   .tabs{display:none}
   #app > section[hidden]{display:block!important}
   #t-bookings{grid-area:book}
   #t-calendar{grid-area:cal}
   #t-blocked{grid-area:blk}
+  #t-settings{grid-area:set}
   .links{grid-area:links}
   #t-calendar .card{margin-top:10px}
   .chips{flex-wrap:wrap}
@@ -246,6 +255,7 @@ textarea{resize:vertical;min-height:70px}
     <button role="tab" aria-selected="true" data-tab="bookings" type="button">Bookings</button>
     <button role="tab" aria-selected="false" data-tab="calendar" type="button">Calendar</button>
     <button role="tab" aria-selected="false" data-tab="blocked" type="button">Blocked</button>
+    <button role="tab" aria-selected="false" data-tab="settings" type="button">Settings</button>
   </nav>
 
   <!-- Bookings -->
@@ -297,6 +307,29 @@ textarea{resize:vertical;min-height:70px}
     </div>
     <div class="mhead">Upcoming blocked dates</div>
     <div id="blist"></div>
+  </section>
+
+  <!-- Settings -->
+  <section id="t-settings" hidden>
+    <div class="card">
+      <h2 style="font-size:1.1rem;margin-bottom:4px">Hold time</h2>
+      <p class="muted" style="margin:0 0 6px;font-size:.9rem">How long a family has to pay before their date opens up again. Now: <span class="cur" id="set-cur"></span></p>
+      <div class="stepper">
+        <button type="button" id="h-minus" aria-label="One hour less">−</button>
+        <label for="h-val" class="sr">Hold hours</label>
+        <input id="h-val" type="number" inputmode="numeric" min="1" max="72" step="1">
+        <span>hours</span>
+        <button type="button" id="h-plus" aria-label="One hour more">+</button>
+      </div>
+      <div class="presets" id="presets">
+        <button type="button" data-h="2">2 hours</button>
+        <button type="button" data-h="12">12 hours</button>
+        <button type="button" data-h="24">24 hours</button>
+        <button type="button" data-h="48">48 hours</button>
+      </div>
+      <button class="btn btn-y" id="h-save" type="button" style="width:100%">Save hold time</button>
+      <p class="hint">Applies to new requests right away, on the booking page and in emails. Dates already on hold keep the time they were given.</p>
+    </div>
   </section>
 
   <div class="links">
@@ -451,6 +484,19 @@ $('signout').addEventListener('click', signOut);
 function showNoAccess() { hideAll(); $('refresh').hidden = true; $('signout').hidden = true; $('noaccess').hidden = false; }
 
 /* ---------- render ---------- */
+var hDirty = false;
+function renderSettings() {
+  var h = (D.settings && D.settings.holdHours) || 24;
+  $('set-cur').textContent = h + (h === 1 ? ' hour' : ' hours');
+  if (!hDirty) $('h-val').value = h;
+  syncPresets();
+}
+function syncPresets() {
+  var v = Number($('h-val').value);
+  document.querySelectorAll('[data-h]').forEach(function (b) { b.setAttribute('aria-pressed', String(Number(b.dataset.h) === v)); });
+}
+function setH(v) { v = Math.max(1, Math.min(72, Math.round(Number(v) || 1))); $('h-val').value = v; hDirty = true; syncPresets(); }
+
 function render() {
   $('me').textContent = D.me ? 'Signed in as ' + D.me : 'Pinchbeck Elementary PTA';
   $('l-sheet').href = D.sheetUrl; $('l-page').href = D.bookingPage;
@@ -462,7 +508,7 @@ function render() {
   var na = b.filter(attn).length;
   $('k-attn').textContent = na; $('k-attn-box').classList.toggle('warn', na > 0);
   $('k-money').textContent = '$' + b.filter(function (x) { return x.status === ST.PAID && x.day >= sy; }).reduce(function (s, x) { return s + x.amount; }, 0);
-  renderList(); renderCal(); renderBlocked();
+  renderList(); renderCal(); renderBlocked(); renderSettings();
 }
 
 function renderList() {
@@ -585,7 +631,7 @@ document.addEventListener('click', function (e) {
   if ((el = e.target.closest('[data-tab]'))) {
     tab = el.dataset.tab;
     document.querySelectorAll('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', String(x === el)); });
-    ['bookings', 'calendar', 'blocked'].forEach(function (t) { $('t-' + t).hidden = t !== tab; });
+    ['bookings', 'calendar', 'blocked', 'settings'].forEach(function (t) { $('t-' + t).hidden = t !== tab; });
     return;
   }
   if ((el = e.target.closest('[data-go]'))) {
@@ -626,6 +672,15 @@ document.addEventListener('click', function (e) {
 function syncChips() { document.querySelectorAll('[data-f]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.f === filter)); }); }
 
 $('q').addEventListener('input', renderList);
+$('h-minus').addEventListener('click', function () { setH(Number($('h-val').value) - 1); });
+$('h-plus').addEventListener('click', function () { setH(Number($('h-val').value) + 1); });
+$('h-val').addEventListener('input', function () { hDirty = true; syncPresets(); });
+document.getElementById('presets').addEventListener('click', function (e) { var b = e.target.closest('[data-h]'); if (b) setH(b.dataset.h); });
+$('h-save').addEventListener('click', function () {
+  var v = Number($('h-val').value);
+  if (!(v >= 1 && v <= 72) || Math.round(v) !== v) return toast('Pick a whole number of hours from 1 to 72.', true);
+  call('settings', { holdHours: v }, function () { hDirty = false; renderSettings(); toast('Hold time saved: ' + v + (v === 1 ? ' hour.' : ' hours.')); }, this);
+});
 $('refresh').addEventListener('click', load);
 $('d-close').addEventListener('click', closeBooking);
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('scrim').hidden) closeBooking(); });
