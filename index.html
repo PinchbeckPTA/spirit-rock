@@ -134,6 +134,12 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
 .mine li b{font-family:var(--display);letter-spacing:.03em}
 .mine li .t{margin-left:auto;color:var(--muted);font-size:.82rem}
 .mine .actions{margin-top:0}
+.timer{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;border-radius:99px;padding:6px 14px;font-weight:800;font-size:.95rem;margin:10px 0 2px;font-variant-numeric:tabular-nums}
+.timer[hidden]{display:none}
+.timer.low{background:#b3261e}
+.timer.over{background:var(--gray-soft,#eef0f2);color:var(--navy)}
+.mine li .t.low{color:#b3261e;font-weight:800}
+.ended{font-size:.85rem;color:var(--muted);margin:6px auto 0;max-width:460px}
 .mine .hide{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.82rem;padding:0;margin-top:10px}
 .other{display:block;margin-top:12px;font-size:.9rem;color:var(--navy);font-weight:700}
 
@@ -197,7 +203,7 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
 
       <!-- 1. date -->
       <section id="s1" hidden>
-        <h2 class="sec-title">Choose your date(s)</h2>
+        <h2 class="sec-title">Choose your date</h2>
         <p class="intro">One family per day, first come, first served. Want more than one day? Tap each date you'd like.</p>
         <div class="card">
           <div class="calhead">
@@ -278,6 +284,8 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
           <span class="badge">Pending payment</span>
           <h2>Request received!</h2>
           <p class="muted" id="c-line" style="margin:0"></p>
+          <div><span class="timer" id="c-timer" data-until="" role="timer" aria-live="off"></span></div>
+          <p class="ended" id="c-ended" hidden>Your hold has ended. You can still pay: if no one else has booked the date, it's yours.</p>
           <ul class="reflist" id="c-refs"></ul>
           <p class="muted" id="c-how" style="margin:0"></p>
           <p class="qty" id="c-qty" hidden></p>
@@ -528,6 +536,8 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
       S.result = r;
       var n = r.bookings.length;
       $('c-line').innerHTML = 'We’re holding ' + plural(n, 'your date', 'your ' + n + ' dates') + ' until <b>' + esc(r.holdUntil) + '</b>.';
+      $('c-timer').dataset.until = r.holdMs || '';
+      tick();
       $('c-refs').innerHTML = r.bookings.map(function (b) {
         return '<li><span class="rd">' + esc(nice(b.day)) + '</span><span class="rn">' + esc(b.ref) + '</span></li>';
       }).join('');
@@ -596,15 +606,41 @@ textarea{resize:vertical;min-height:76px;line-height:1.45}
     $('mine-it').textContent = plural(n, 'it', 'them');
     $('mine-each').textContent = plural(n, 'this booking number', 'each booking number');
     $('mine-list').innerHTML = list.map(function (b) {
-      var left = b.holdMs ? 'Held until ' + new Date(b.holdMs).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
-      return '<li><span>' + esc(nice(b.day)) + '</span><b>' + esc(b.ref) + '</b><span class="t">' + esc(left) + '</span></li>';
+      return '<li><span>' + esc(nice(b.day)) + '</span><b>' + esc(b.ref) + '</b><span class="t" data-until="' + (b.holdMs || '') + '"></span></li>';
     }).join('');
     var total = list.reduce(function (t, b) { return t + (Number(b.amount) || 0); }, 0);
     $('mine-pay').textContent = 'Pay ' + money(total) + ' now →';
     $('mine-pay').hidden = !list[0].payUrl;
     $('mine-copy').textContent = plural(n, 'Copy booking number', 'Copy booking numbers');
     $('mine').hidden = S.step === 4;
+    tick();
   }
+
+  // ---- Countdown: updates every second on the confirmation and in the unpaid box ----
+  function leftText(ms) {
+    var s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    if (h >= 1) return h + ' h ' + (m < 10 ? '0' : '') + m + ' m';
+    return m + ' m ' + (sec < 10 ? '0' : '') + sec + ' s';
+  }
+  function tick() {
+    var now = Date.now();
+    var t = $('c-timer'), u = Number(t.dataset.until);
+    if (u) {
+      var ms = u - now;
+      t.hidden = false;
+      t.textContent = ms > 0 ? '⏳ ' + leftText(ms) + ' left to pay' : 'Hold ended';
+      t.className = 'timer' + (ms <= 0 ? ' over' : ms < 3600e3 ? ' low' : '');
+      $('c-ended').hidden = ms > 0;
+    } else { t.hidden = true; $('c-ended').hidden = true; }
+    Array.prototype.forEach.call(document.querySelectorAll('#mine-list [data-until]'), function (el) {
+      var x = Number(el.dataset.until);
+      if (!x) { el.textContent = ''; return; }
+      var ms = x - now;
+      el.textContent = ms > 0 ? leftText(ms) + ' left to pay' : 'Hold ended';
+      el.className = 't' + (ms < 3600e3 ? ' low' : '');
+    });
+  }
+  setInterval(tick, 1000);
   // Asks the booking sheet which saved numbers are still waiting for payment, and forgets the rest.
   function checkMine() {
     var saved = readMine(), now = Date.now();
